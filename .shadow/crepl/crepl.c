@@ -13,16 +13,20 @@ bool evaluate_expression(const char* expression, int* result) {
 }
 
 int main() {
-    char line[256];
+    char line[4096];
 
-    printf("crepl> ");
-    fflush(stdout);
-    fgets(line, sizeof(line), stdin);
+    while (true) {
+        printf("crepl> ");
+        fflush(stdout);
+        if (!fgets(line, sizeof(line), stdin)) {
+            break;
+        }
 
-    if (strncmp(line, "int ", 4) == 0) {
-        printf("[function]");
-    } else {
-        printf("[expression]");
+        if (strncmp(line, "int ", 4) == 0) {
+            printf("[function]\n");
+        } else {
+            printf("[expression]\n");
+        }
     }
 
     return 0;

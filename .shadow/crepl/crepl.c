@@ -19,7 +19,7 @@ int main() {
     fflush(stdout);
     fgets(line, sizeof(line), stdin);
 
-    if (strncmp(line, "int", 3) == 0) {
+    if (strncmp(line, "int ", 4) == 0) {
         printf("[function]");
     } else {
         printf("[expression]");

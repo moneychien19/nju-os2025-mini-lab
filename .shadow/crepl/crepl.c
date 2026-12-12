@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdbool.h>
+#include <string.h>
 
 // Compile a function definition and load it
 bool compile_and_load_function(const char* function_def) {

@@ -4,7 +4,16 @@
 
 // Compile a function definition and load it
 bool compile_and_load_function(const char* function_def) {
-    return false;
+    char template[] = "/tmp/my_temp_XXXXXX";
+    int fd = mkstemp(template);
+    if (fd == -1) {
+        return false;
+    }
+
+    write(fd, function_def, strlen(function_def));
+    printf("File name: %s\n", template);
+
+    return true;
 }
 
 // Evaluate an expression
@@ -24,6 +33,7 @@ int main() {
 
         if (strncmp(line, "int ", 4) == 0) {
             printf("[function]\n");
+            compile_and_load_function(line);
         } else {
             printf("[expression]\n");
         }

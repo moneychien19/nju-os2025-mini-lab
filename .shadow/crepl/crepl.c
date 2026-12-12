@@ -6,13 +6,14 @@
 
 // Compile a function definition and load it
 bool compile_and_load_function(const char* function_def) {
-    char template[] = "/tmp/my_temp_XXXXXX";
-    int fd = mkstemp(template);
+    char template[] = "/tmp/my_temp_XXXXXX.c";
+    int fd = mkstemps(template, 2);
     if (fd == -1) {
         return false;
     }
 
     write(fd, function_def, strlen(function_def));
+    close(fd);
     printf("File name: %s\n", template);
 
     return true;

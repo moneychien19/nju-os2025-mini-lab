@@ -46,10 +46,10 @@ int main() {
 
         if (strncmp(line, "int ", 4) == 0) {
             printf("[function]\n");
+            fflush(stdout);
             bool success = compile_and_load_function(line);
             if (!success) {
                 fprintf(stderr, "Failed to compile and load function\n");
-                fflush(stdout);
             } else {
                 printf("OK.\n");
                 fflush(stdout);

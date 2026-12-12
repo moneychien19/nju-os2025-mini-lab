@@ -3,10 +3,11 @@
 #include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <sys/wait.h>
 
 // Compile a function definition and load it
 bool compile_and_load_function(const char* function_def) {
-    char template[] = "/tmp/my_temp_XXXXXX.c";
+    char template[] = "/tmp/crepl_XXXXXX.c";
     int fd = mkstemps(template, 2);
     if (fd == -1) {
         return false;
@@ -14,7 +15,16 @@ bool compile_and_load_function(const char* function_def) {
 
     write(fd, function_def, strlen(function_def));
     close(fd);
-    printf("File name: %s\n", template);
+
+    pid_t pid = fork();
+    if (pid == 0) {
+        execvp("gcc", (char*[]){"gcc", "-fsyntax-only", template, NULL});
+        exit(1);
+    } else {
+        int status;
+        waitpid(pid, &status, 0);
+        return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+    }
 
     return true;
 }
@@ -36,7 +46,10 @@ int main() {
 
         if (strncmp(line, "int ", 4) == 0) {
             printf("[function]\n");
-            compile_and_load_function(line);
+            bool success = compile_and_load_function(line);
+            if (!success) {
+                fprintf(stderr, "Failed to compile and load function\n");
+            }
         } else {
             printf("[expression]\n");
         }

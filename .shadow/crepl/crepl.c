@@ -19,7 +19,7 @@ bool compile_and_load_function(const char* function_def) {
     pid_t pid = fork();
     if (pid == 0) {
         execvp("gcc", (char*[]){"gcc", "-fsyntax-only", template, NULL});
-        exit(1);
+        _exit(1);
     } else {
         int status;
         waitpid(pid, &status, 0);
@@ -49,6 +49,8 @@ int main() {
             bool success = compile_and_load_function(line);
             if (!success) {
                 fprintf(stderr, "Failed to compile and load function\n");
+            } else {
+                printf("OK.\n");
             }
         } else {
             printf("[expression]\n");

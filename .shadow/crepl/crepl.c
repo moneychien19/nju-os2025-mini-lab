@@ -23,15 +23,19 @@ bool compile_and_load_function(const char* function_def) {
     pid_t pid = fork();
     if (pid == 0) {
         execvp("gcc", (char*[]){"gcc", "-shared", "-fPIC", c_template, "-o", so_template, NULL});
-        if (!dlopen(so_template, RTLD_NOW | RTLD_GLOBAL)) {
-            fprintf(stderr, "Failed to load shared object: %s\n", dlerror());
-            return false;
-        }
         _exit(1);
     } else {
         int status;
         waitpid(pid, &status, 0);
-        return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+        if (WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+            fprintf(stderr, "Compilation failed\n");
+            return false;
+        }
+        if (!dlopen(so_template, RTLD_NOW | RTLD_GLOBAL)) {
+            fprintf(stderr, "Failed to load shared object: %s\n", dlerror());
+            return false;
+        }
+        return true;
     }
 
     return true;

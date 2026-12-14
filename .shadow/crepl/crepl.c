@@ -8,14 +8,16 @@
 // Compile a function definition and load it
 bool compile_and_load_function(const char* function_def) {
     char c_template[] = "/tmp/crepl_XXXXXX.c";
-    char so_template[] = strncpy(malloc(strlen(c_template) + 3), c_template, strlen(c_template) + 1);
-    so_template[strlen(so_template) - 1] = 'o';
-    so_template[strlen(so_template) - 2] = 's';
-
     int fd = mkstemps(c_template, 2);
     if (fd == -1) {
         return false;
     }
+
+    // mkstemps has now filled in the random part, so derive the .so path from it:
+    // "/tmp/crepl_abc123.c" -> "/tmp/crepl_abc123" + ".so"
+    char so_template[sizeof(c_template) + 1];
+    snprintf(so_template, sizeof(so_template), "%.*s.so",
+             (int)(strlen(c_template) - 2), c_template);
 
     write(fd, function_def, strlen(function_def));
     close(fd);

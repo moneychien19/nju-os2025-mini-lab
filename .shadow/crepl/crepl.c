@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/wait.h>
+#include <dlfcn.h>
 
 // Compile a function definition and load it
 bool compile_and_load_function(const char* function_def) {
@@ -22,6 +23,10 @@ bool compile_and_load_function(const char* function_def) {
     pid_t pid = fork();
     if (pid == 0) {
         execvp("gcc", (char*[]){"gcc", "-shared", "-fPIC", c_template, "-o", so_template, NULL});
+        if (!dlopen(so_template, RTLD_NOW | RTLD_GLOBAL)) {
+            fprintf(stderr, "Failed to load shared object: %s\n", dlerror());
+            return false;
+        }
         _exit(1);
     } else {
         int status;

@@ -27,7 +27,7 @@ bool compile_and_load_function(const char* function_def) {
     } else {
         int status;
         waitpid(pid, &status, 0);
-        if (WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+        if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
             fprintf(stderr, "Compilation failed\n");
             return false;
         }

@@ -13,11 +13,8 @@ bool compile_and_load_function(const char* function_def) {
         return false;
     }
 
-    // mkstemps has now filled in the random part, so derive the .so path from it:
-    // "/tmp/crepl_abc123.c" -> "/tmp/crepl_abc123" + ".so"
     char so_template[sizeof(c_template) + 1];
-    snprintf(so_template, sizeof(so_template), "%.*s.so",
-             (int)(strlen(c_template) - 2), c_template);
+    snprintf(so_template, sizeof(so_template), "%.*s.so", (int)(strlen(c_template) - 2), c_template);
 
     write(fd, function_def, strlen(function_def));
     close(fd);

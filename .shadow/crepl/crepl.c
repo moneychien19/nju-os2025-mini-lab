@@ -8,11 +8,11 @@
 
 static int counter = 0;
 
-bool compile_and_load(const char *code) {
+void *compile_and_load(const char *code) {
     char c_template[] = "/tmp/crepl_XXXXXX.c";
     int fd = mkstemps(c_template, 2);
     if (fd == -1) {
-        return false;
+        return NULL;
     }
 
     char so_template[sizeof(c_template) + 1];
@@ -30,25 +30,39 @@ bool compile_and_load(const char *code) {
         waitpid(pid, &status, 0);
         if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
             fprintf(stderr, "Compilation failed\n");
-            return false;
+            return NULL;
         }
-        if (!dlopen(so_template, RTLD_NOW | RTLD_GLOBAL)) {
+        void *handle = dlopen(so_template, RTLD_NOW | RTLD_GLOBAL);
+        if (!handle) {
             fprintf(stderr, "Failed to load shared object: %s\n", dlerror());
-            return false;
+            return NULL;
         }
-        return true;
+        return handle;
     }
 }
 
 // Compile a function definition and load it
 bool compile_and_load_function(const char* function_def) {
-    return compile_and_load(function_def);
+    return compile_and_load(function_def) != NULL;
 }
 
 // Evaluate an expression
 bool evaluate_expression(const char* expression, int* result) {
-    
-    return false;
+    counter += 1;
+    char wrapper_name[64];
+    snprintf(wrapper_name, sizeof(wrapper_name), "__expr_wrapper_%d", counter);
+
+    char code[4096];
+    snprintf(code, sizeof(code), "int %s() { return %s; }", wrapper_name, expression);
+
+    void *handle = compile_and_load(code);
+    int (*func)() = dlsym(handle, wrapper_name);
+    if (!func) {
+        return false;
+    }
+
+    *result = func();
+    return true;
 }
 
 int main() {

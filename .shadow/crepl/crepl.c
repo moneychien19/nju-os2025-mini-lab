@@ -7,7 +7,7 @@
 #include <dlfcn.h>
 
 static int counter = 0;
-static char *declarations = NULL;
+static char declarations[65536];
 
 void *compile_and_load(const char *code) {
     char c_template[] = "/tmp/crepl_XXXXXX.c";
@@ -53,7 +53,8 @@ bool compile_and_load_function(const char* function_def) {
 
     char *pos = strchr(function_def, '{');
     int keep = pos - function_def;
-    snprintf(declarations, keep + 1, "%.*s;\n", keep, function_def);
+    size_t len = strlen(declarations);
+    snprintf(declarations + len, sizeof(declarations) - len, "%.*s;\n", keep, function_def);
 
     return true;
 }

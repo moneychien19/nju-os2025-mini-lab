@@ -19,7 +19,7 @@ void *compile_and_load(const char *code) {
     char so_template[sizeof(c_template) + 1];
     snprintf(so_template, sizeof(so_template), "%.*s.so", (int)(strlen(c_template) - 2), c_template);
 
-    write(fd, declarations, declarations ? strlen(declarations) : 0);
+    write(fd, declarations, strlen(declarations));
     write(fd, code, strlen(code));
     close(fd);
 

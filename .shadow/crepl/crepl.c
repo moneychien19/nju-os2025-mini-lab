@@ -95,8 +95,7 @@ int main() {
             printf("[expression]\n");
             fflush(stdout);
             int result;
-            evaluate_expression(line, &result);
-            if (result == 0 && strcmp(line, "0\n") != 0) {
+            if (!evaluate_expression(line, &result)) {
                 fprintf(stderr, "Failed to evaluate expression\n");
             } else {
                 printf("= %d.\n", result);

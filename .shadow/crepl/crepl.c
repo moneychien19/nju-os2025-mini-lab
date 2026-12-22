@@ -25,7 +25,16 @@ void *compile_and_load(const char *code) {
 
     pid_t pid = fork();
     if (pid == 0) {
-        execvp("gcc", (char*[]){"gcc", "-shared", "-fPIC", "-undefined", "dynamic_lookup", c_template, "-o", so_template, NULL});
+        char *argv[] = {
+            "gcc", "-shared", "-fPIC",
+#ifdef __APPLE__
+            // macOS ld rejects undefined symbols in a dylib by default; defer them to dlopen time.
+            // GNU ld on Linux already allows this and does not know the flag.
+            "-undefined", "dynamic_lookup",
+#endif
+            c_template, "-o", so_template, NULL,
+        };
+        execvp("gcc", argv);
         _exit(1);
     } else {
         int status;

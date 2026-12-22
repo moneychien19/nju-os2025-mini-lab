@@ -96,8 +96,12 @@ int main() {
             fflush(stdout);
             int result;
             evaluate_expression(line, &result);
-            printf("= %d\n", result);
-            fflush(stdout);
+            if (result == 0 && strcmp(line, "0\n") != 0) {
+                fprintf(stderr, "Failed to evaluate expression\n");
+            } else {
+                printf("= %d.\n", result);
+                fflush(stdout);
+            }
         }
     }
 

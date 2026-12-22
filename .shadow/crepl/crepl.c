@@ -56,6 +56,9 @@ bool evaluate_expression(const char* expression, int* result) {
     snprintf(code, sizeof(code), "int %s() { return %s; }", wrapper_name, expression);
 
     void *handle = compile_and_load(code);
+    if (!handle) {
+        return false;
+    }
     int (*func)() = dlsym(handle, wrapper_name);
     if (!func) {
         return false;
@@ -90,6 +93,10 @@ int main() {
         // expression
         else {
             printf("[expression]\n");
+            fflush(stdout);
+            int result;
+            evaluate_expression(line, &result);
+            printf("= %d\n", result);
             fflush(stdout);
         }
     }

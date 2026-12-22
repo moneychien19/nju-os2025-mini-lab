@@ -46,7 +46,7 @@ void *compile_and_load(const char *code) {
 
 // Compile a function definition and load it
 bool compile_and_load_function(const char* function_def) {
-    int handle = compile_and_load(function_def);
+    void *handle = compile_and_load(function_def);
     if (!handle) {
         return false;
     }

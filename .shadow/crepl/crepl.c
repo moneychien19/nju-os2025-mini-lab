@@ -6,8 +6,9 @@
 #include <sys/wait.h>
 #include <dlfcn.h>
 
-// Compile a function definition and load it
-bool compile_and_load_function(const char* function_def) {
+static int counter = 0;
+
+bool compile_and_load(const char *code) {
     char c_template[] = "/tmp/crepl_XXXXXX.c";
     int fd = mkstemps(c_template, 2);
     if (fd == -1) {
@@ -17,7 +18,7 @@ bool compile_and_load_function(const char* function_def) {
     char so_template[sizeof(c_template) + 1];
     snprintf(so_template, sizeof(so_template), "%.*s.so", (int)(strlen(c_template) - 2), c_template);
 
-    write(fd, function_def, strlen(function_def));
+    write(fd, code, strlen(code));
     close(fd);
 
     pid_t pid = fork();
@@ -37,12 +38,16 @@ bool compile_and_load_function(const char* function_def) {
         }
         return true;
     }
+}
 
-    return true;
+// Compile a function definition and load it
+bool compile_and_load_function(const char* function_def) {
+    return compile_and_load(function_def);
 }
 
 // Evaluate an expression
 bool evaluate_expression(const char* expression, int* result) {
+    
     return false;
 }
 
@@ -56,6 +61,7 @@ int main() {
             break;
         }
 
+        // function
         if (strncmp(line, "int ", 4) == 0) {
             printf("[function]\n");
             fflush(stdout);
@@ -66,7 +72,9 @@ int main() {
                 printf("OK.\n");
                 fflush(stdout);
             }
-        } else {
+        }
+        // expression
+        else {
             printf("[expression]\n");
             fflush(stdout);
         }

@@ -102,8 +102,6 @@ int main() {
 
         // function
         if (strncmp(line, "int ", 4) == 0) {
-            printf("[function]\n");
-            fflush(stdout);
             bool success = compile_and_load_function(line);
             if (!success) {
                 fprintf(stderr, "Failed to compile and load function\n");
@@ -114,8 +112,6 @@ int main() {
         }
         // expression
         else {
-            printf("[expression]\n");
-            fflush(stdout);
             int result;
             if (evaluate_expression(line, &result)) {
                 printf("= %d.\n", result);

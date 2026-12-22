@@ -25,7 +25,7 @@ void *compile_and_load(const char *code) {
 
     pid_t pid = fork();
     if (pid == 0) {
-        execvp("gcc", (char*[]){"gcc", "-shared", "-fPIC", "-undefined", c_template, "-o", so_template, NULL});
+        execvp("gcc", (char*[]){"gcc", "-shared", "-fPIC", "-undefined dynamic_lookup", c_template, "-o", so_template, NULL});
         _exit(1);
     } else {
         int status;

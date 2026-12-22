@@ -95,11 +95,11 @@ int main() {
             printf("[expression]\n");
             fflush(stdout);
             int result;
-            if (!evaluate_expression(line, &result)) {
-                fprintf(stderr, "Failed to evaluate expression\n");
-            } else {
+            if (evaluate_expression(line, &result)) {
                 printf("= %d.\n", result);
                 fflush(stdout);
+            } else {
+                fprintf(stderr, "Failed to evaluate expression\n");
             }
         }
     }

@@ -40,18 +40,22 @@ void *compile_and_load(const char *code) {
             return NULL;
         }
 
-        char *pos = strchr(code, '{');
-        *pos = '\0';
-        declarations = realloc(declarations, strlen(declarations ? declarations : "") + strlen(code) + 1);
-        strcpy(declarations + strlen(declarations), code);
-
         return handle;
     }
 }
 
 // Compile a function definition and load it
 bool compile_and_load_function(const char* function_def) {
-    return compile_and_load(function_def) != NULL;
+    int handle = compile_and_load(function_def);
+    if (!handle) {
+        return false;
+    }
+
+    char *pos = strchr(function_def, '{');
+    int keep = pos - function_def;
+    snprintf(declarations, keep + 1, "%.*s;\n", keep, function_def);
+
+    return true;
 }
 
 // Evaluate an expression

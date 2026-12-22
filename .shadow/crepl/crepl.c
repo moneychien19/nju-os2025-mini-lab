@@ -7,6 +7,7 @@
 #include <dlfcn.h>
 
 static int counter = 0;
+static char *declarations = NULL;
 
 void *compile_and_load(const char *code) {
     char c_template[] = "/tmp/crepl_XXXXXX.c";
@@ -18,6 +19,7 @@ void *compile_and_load(const char *code) {
     char so_template[sizeof(c_template) + 1];
     snprintf(so_template, sizeof(so_template), "%.*s.so", (int)(strlen(c_template) - 2), c_template);
 
+    write(fd, declarations, declarations ? strlen(declarations) : 0);
     write(fd, code, strlen(code));
     close(fd);
 
@@ -37,6 +39,12 @@ void *compile_and_load(const char *code) {
             fprintf(stderr, "Failed to load shared object: %s\n", dlerror());
             return NULL;
         }
+
+        char *pos = strchr(code, '{');
+        *pos = '\0';
+        declarations = realloc(declarations, strlen(declarations ? declarations : "") + strlen(code) + 1);
+        strcpy(declarations + strlen(declarations), code);
+
         return handle;
     }
 }
